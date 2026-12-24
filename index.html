@@ -1,1 +1,430 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cece's Evening Adventure Clock</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: "Trebuchet MS", sans-serif;
+  background: linear-gradient(135deg, #dcd6ff, #ffe4ef);
+  color: #373052;
+  text-align: center;
+}
+
+.container {
+  max-width: 650px;
+  margin: auto;
+  background: white;
+  padding: 25px;
+  border-radius: 28px;
+  box-shadow: 0 8px 25px #7773;
+}
+
+h1 {
+  color: #7963bd;
+  font-size: 2rem;
+}
+
+.subtitle {
+  color: #887d9d;
+}
+
+.clock {
+  position: relative;
+  width: min(85vw, 380px);
+  height: min(85vw, 380px);
+  margin: 30px auto;
+  border-radius: 50%;
+  background: #f5f0ff;
+  border: 9px solid #c9b8f2;
+}
+
+.center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 45px;
+  z-index: 2;
+}
+
+.section {
+  position: absolute;
+  width: 94px;
+  min-height: 62px;
+  transform: translate(-50%, -50%);
+  border: 3px solid #c9b8f2;
+  border-radius: 16px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 5px;
+  font-size: 12px;
+  font-weight: bold;
+  transition: background .2s;
+  cursor: pointer;
+  z-index: 3;
+}
+
+.section.done {
+  background: #a9e8b5;
+  border-color: #4cae65;
+}
+
+.section.current {
+  border-color: #ffad55;
+  border-width: 4px;
+}
+
+.section span {
+  font-size: 20px;
+}
+
+.marker {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  background: #ffb95f;
+  border: 4px solid white;
+  box-shadow: 0 3px 10px #7777;
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  touch-action: none;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+}
+
+.marker:active {
+  cursor: grabbing;
+}
+
+.instruction {
+  background: #f3efff;
+  padding: 18px;
+  border-radius: 18px;
+  margin: 20px 0;
+}
+
+.instruction h2 {
+  margin-top: 0;
+  color: #7963bd;
+}
+
+button {
+  border: none;
+  border-radius: 15px;
+  padding: 13px 20px;
+  margin: 6px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  background: #a995e8;
+  color: white;
+}
+
+button.green {
+  background: #69bd80;
+}
+
+button.orange {
+  background: #f2a34d;
+}
+
+.progress {
+  height: 17px;
+  background: #eee8f8;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: #75cf8b;
+  transition: width .3s;
+}
+
+#progressText {
+  font-weight: bold;
+  margin: 12px;
+}
+
+#message {
+  min-height: 28px;
+  font-weight: bold;
+  color: #7963bd;
+}
+
+footer {
+  margin-top: 20px;
+  color: #998da9;
+  font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🌙 Cece's Evening Adventure</h1>
+<p class="subtitle">Eight little steps towards bedtime!</p>
+
+<div class="progress">
+  <div class="progress-fill" id="progressFill"></div>
+</div>
+<p id="progressText">0 of 8 adventures completed!</p>
+
+<div class="clock" id="clock">
+  <div class="center">🌙</div>
+  <div class="marker" id="marker" title="Drag me!">⭐</div>
+</div>
+
+<div class="instruction">
+  <h2 id="currentTitle">Welcome, Cece!</h2>
+  <p id="currentDescription">Let's start your evening adventure!</p>
+  <p id="message">Choose your first adventure below!</p>
+</div>
+
+<div>
+  <button class="green" onclick="completeCurrent()">✓ I've done it!</button>
+  <button class="orange" onclick="nextSection()">Next section →</button>
+  <button onclick="askAmber()">Ask Amber</button>
+</div>
+
+<div id="sectionList"></div>
+
+<button onclick="resetClock()">Start again 🔄</button>
+
+<footer>
+  Made with love for Cece 💜
+</footer>
+
+</div>
+
+<script>
+const activities = [
+  {
+    title: "Evening meal 🍽️",
+    description: "Time for tea! Sit down and enjoy your evening meal."
+  },
+  {
+    title: "Playtime 🧸",
+    description: "Enjoy some playtime and have fun!"
+  },
+  {
+    title: "Quiet time 🎨",
+    description: "Time for quieter activities and family time."
+  },
+  {
+    title: "Bath time 🛁",
+    description: "Time to get ready for a lovely clean evening."
+  },
+  {
+    title: "Pyjamas 👕",
+    description: "Get dried, put on your pyjamas and get cosy."
+  },
+  {
+    title: "Teeth and toilet 🪥",
+    description: "Brush your teeth and visit the toilet before bed."
+  },
+  {
+    title: "Storytime 📖",
+    description: "Choose a story and enjoy some reading time."
+  },
+  {
+    title: "Bedtime 🌟",
+    description: "Time to settle down and get ready for sleep."
+  }
+];
+
+let current = 0;
+let completed = [];
+let positions = [];
+
+const clock = document.getElementById("clock");
+const marker = document.getElementById("marker");
+
+function makePositions() {
+  const radius = clock.clientWidth * 0.36;
+  positions = activities.map((activity, i) => {
+    const angle = (i / 8) * Math.PI * 2 - Math.PI / 2;
+    return {
+      x: clock.clientWidth / 2 + Math.cos(angle) * radius,
+      y: clock.clientHeight / 2 + Math.sin(angle) * radius
+    };
+  });
+}
+
+function render() {
+  makePositions();
+
+  document.querySelectorAll(".section").forEach(el => el.remove());
+
+  activities.forEach((activity, i) => {
+    const el = document.createElement("div");
+    el.className = "section";
+    if (completed.includes(i)) el.classList.add("done");
+    if (i === current) el.classList.add("current");
+
+    el.style.left = positions[i].x + "px";
+    el.style.top = positions[i].y + "px";
+
+    el.innerHTML = `
+      <span>${completed.includes(i) ? "✓" : i + 1}</span>
+      ${activity.title}
+    `;
+
+    el.onclick = () => selectSection(i);
+    clock.appendChild(el);
+  });
+
+  document.getElementById("currentTitle").textContent =
+    activities[current].title;
+
+  document.getElementById("currentDescription").textContent =
+    activities[current].description;
+
+  document.getElementById("progressText").textContent =
+    `${completed.length} of 8 adventures completed!`;
+
+  document.getElementById("progressFill").style.width =
+    (completed.length / 8 * 100) + "%";
+
+  marker.style.left = positions[current].x + "px";
+  marker.style.top = positions[current].y + "px";
+
+  document.getElementById("sectionList").innerHTML =
+    activities.map((a, i) => `
+      <p>${completed.includes(i) ? "💚" : "⚪"} ${a.title}</p>
+    `).join("");
+
+  if (completed.length === 8) {
+    document.getElementById("currentTitle").textContent =
+      "YOU DID IT, CECE! 🎉";
+    document.getElementById("currentDescription").textContent =
+      "All eight adventures completed. Well done!";
+  }
+}
+
+function selectSection(i) {
+  if (i > current && !completed.includes(current)) {
+    document.getElementById("message").textContent =
+      "Erm, correction! Finish this section first! 😂";
+    return;
+  }
+
+  current = i;
+  document.getElementById("message").textContent =
+    "Let's do this section!";
+  render();
+}
+
+function completeCurrent() {
+  if (!completed.includes(current)) {
+    completed.push(current);
+  }
+
+  document.getElementById("message").textContent =
+    "Well done! That section is GREEN! 💚";
+
+  if (completed.length < 8) {
+    current = activities.findIndex((a, i) => !completed.includes(i));
+  }
+
+  render();
+}
+
+function nextSection() {
+  if (!completed.includes(current)) {
+    document.getElementById("message").textContent =
+      "Erm, correction: DO IT FIRST! 😂";
+    return;
+  }
+
+  if (completed.length === 8) return;
+
+  current = activities.findIndex((a, i) => !completed.includes(i));
+  render();
+}
+
+function askAmber() {
+  document.getElementById("message").textContent =
+    "Amber, Cece needs your help with this section! 💜";
+}
+
+function resetClock() {
+  if (!confirm("Start the evening adventure again?")) return;
+  current = 0;
+  completed = [];
+  document.getElementById("message").textContent =
+    "Fresh start! Let's go!";
+  render();
+}
+
+// Drag the star around the clock.
+let dragging = false;
+
+marker.addEventListener("pointerdown", e => {
+  dragging = true;
+  marker.setPointerCapture(e.pointerId);
+});
+
+marker.addEventListener("pointermove", e => {
+  if (!dragging) return;
+
+  const rect = clock.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+
+  let nearest = 0;
+  let distance = Infinity;
+
+  positions.forEach((p, i) => {
+    const d = Math.hypot(p.x - x, p.y - y);
+    if (d < distance) {
+      distance = d;
+      nearest = i;
+    }
+  });
+
+  if (nearest !== current) {
+    if (nearest > current && !completed.includes(current)) {
+      document.getElementById("message").textContent =
+        "Erm, correction: finish this one first! 😂";
+      return;
+    }
+
+    current = nearest;
+    render();
+  }
+});
+
+marker.addEventListener("pointerup", () => {
+  dragging = false;
+});
+
+window.addEventListener("resize", render);
+
+render();
+</script>
+
+</body>
+</html>
+
